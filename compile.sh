@@ -5,12 +5,12 @@ buildDir="$baseDir/build/$PLATFORM-$ARCH"
 JAVA_HOME=$baseDir/jdks/"$PLATFORM"_"$ARCH"
 
 if [ "$PLATFORM" == win32 ]; then 
-  OUTPUTNAME=LuauBridged.dll
+  OUTPUTNAME=luaubridged.dll
 else
-  if [ "$PLATFORM" == osx ]; then 
-    OUTPUTNAME=LuaBridged.dylib
+  if [ "$PLATFORM" == darwin ]; then 
+    OUTPUTNAME=luabridged.dylib
   else
-    OUTPUTNAME=LuauBridged.so
+    OUTPUTNAME=luaubridged.so
   fi
 fi
 

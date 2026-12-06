@@ -8,7 +8,7 @@ Run `./build.sh` to run the build system. This has to be done on a glibc linux d
 
 For the script to successfully run, you need to add platform-specific JVMs in the `jdks` folder. The current builds use OpenJDK 11 from Azul
 
-They need to be placed in folders corresponding to platform and architecture. The following platforms and architectures are currently used:
+The JDK roots / Java home folders need to be placed in folders corresponding to platform and architecture. The following platforms and architectures are currently used:
 
 - `win32_x64`
 - `linux_x64`
