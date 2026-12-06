@@ -1,4 +1,5 @@
 #!/bin/bash
+LUAU_VERSION="0.749"
 baseDir="$PWD"
 buildDir="$baseDir/build/$PLATFORM-$ARCH"
 JAVA_HOME=$baseDir/jdks/"$PLATFORM"_"$ARCH"
@@ -22,10 +23,12 @@ if [ "$MAKE_LUAU" == true ]; then
   if [ -d "$baseDir/build/luau" ]; then
     cd luau
     git pull
-    cd ..
   else
     git clone https://github.com/luau-lang/luau luau
+	cd luau
   fi
+  git checkout $LUAU_VERSION
+  cd ..
 
   rm -rf $buildDir
   mkdir $buildDir && cd $buildDir
