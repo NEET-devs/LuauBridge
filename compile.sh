@@ -22,7 +22,7 @@ if [ "$MAKE_LUAU" == true ]; then
 
   if [ -d "$baseDir/build/luau" ]; then
     cd luau
-    git pull
+    git fetch
   else
     git clone https://github.com/luau-lang/luau luau
 	cd luau
