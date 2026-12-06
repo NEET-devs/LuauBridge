@@ -1,6 +1,6 @@
 #!/bin/bash
 
-PLATFORM="win32" ARCH="x64" CC="x86_64-w64-mingw32-gcc" CXX="x86_64-w64-mingw32-g++" MAKE_LUAU=true ./compile.sh
+PLATFORM="win32" ARCH="x64" CC="x86_64-w64-mingw32ucrt-gcc" CXX="x86_64-w64-mingw32ucrt-g++" MAKE_LUAU=true ./compile.sh
 
 PLATFORM="linux" ARCH="x64" CC="gcc" CXX="g++" MAKE_LUAU=true ./compile.sh
 

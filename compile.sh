@@ -3,6 +3,7 @@ LUAU_VERSION="0.749"
 baseDir="$PWD"
 buildDir="$baseDir/build/$PLATFORM-$ARCH"
 JAVA_HOME=$baseDir/jdks/"$PLATFORM"_"$ARCH"
+compileTimeArgs="-fPIC -static-libgcc -static-libstdc++"
 
 if [ "$PLATFORM" == win32 ]; then 
   OUTPUTNAME=luaubridged.dll
@@ -34,7 +35,7 @@ if [ "$MAKE_LUAU" == true ]; then
   mkdir $buildDir && cd $buildDir
 
   mkdir cmake && cd cmake 
-  cmake "$baseDir/build/luau" -DCMAKE_CXX_FLAGS="-fPIC" -DCMAKE_BUILD_TYPE=Release #-DLUAU_BUILD_SHARED=ON
+  cmake "$baseDir/build/luau" -DCMAKE_CXX_FLAGS="$compileTimeArgs" -DCMAKE_BUILD_TYPE=Release #-DLUAU_BUILD_SHARED=ON
   cmake --build . --target Luau.VM --config Release
   cmake --build . --target Luau.Compiler --config Release
   
@@ -43,14 +44,14 @@ if [ "$MAKE_LUAU" == true ]; then
   cd ..
 fi
 
-"$CXX" -c $baseDir/LuaBridge.cpp -fPIC \
+"$CXX" -c $baseDir/LuaBridge.cpp $compileTimeArgs \
 	-I"$JAVA_HOME/include/" \
 	-I"$JAVA_HOME/include/$PLATFORM/" \
 	-I"$baseDir/build/luau/VM/include/" \
 	-I"$baseDir/build/luau/Compiler/include/" \
 	
 if [ "$MAKE_LUAU" == true ]; then
-	"$CXX" -shared $buildDir/LuaBridge.o -o $OUTPUTNAME -L $buildDir -lLuau.Compiler -lLuau.Bytecode -lLuau.Ast -lLuau.VM -lLuau.Common 
+	"$CXX" $compileTimeArgs -shared $buildDir/LuaBridge.o -o $OUTPUTNAME -L $buildDir -lLuau.Compiler -lLuau.Bytecode -lLuau.Ast -lLuau.VM -lLuau.Common 
 fi
 
 cd ..

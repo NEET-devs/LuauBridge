@@ -21,7 +21,8 @@ The following dependencies need to be installed to build for all of the platform
 - `build-essential`
 - `cmake`
 - `mingw-w64`
-- `gcc-aarch64-linux-gnu`
-- `libc6-dev-arm64-cross` 
+- `g++-mingw-w64-ucrt64`
+- `gcc-mingw-w64-ucrt64`
+- `gcc-aarch64-linux-gnu` 
 - `g++-aarch64-linux-gnu`
 - `cpp-aarch64-linux-gnu`
