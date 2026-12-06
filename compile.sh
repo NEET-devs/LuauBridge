@@ -1,0 +1,53 @@
+#!/bin/bash
+baseDir="$PWD"
+buildDir="$baseDir/build/$PLATFORM-$ARCH"
+JAVA_HOME=$baseDir/jdks/"$PLATFORM"_"$ARCH"
+
+if [ "$PLATFORM" == win32 ]; then 
+  OUTPUTNAME=LuauBridged.dll
+else
+  if [ "$PLATFORM" == osx ]; then 
+    OUTPUTNAME=LuaBridged.dylib
+  else
+    OUTPUTNAME=LuauBridged.so
+  fi
+fi
+
+if [ "$MAKE_LUAU" == true ]; then
+  if ! [ -d "build" ]; then
+    mkdir build
+  fi
+  cd build
+
+  if [ -d "$baseDir/build/luau" ]; then
+    cd luau
+    git pull
+    cd ..
+  else
+    git clone https://github.com/luau-lang/luau luau
+  fi
+
+  rm -rf $buildDir
+  mkdir $buildDir && cd $buildDir
+
+  mkdir cmake && cd cmake 
+  cmake "$baseDir/build/luau" -DCMAKE_CXX_FLAGS="-fPIC" -DCMAKE_BUILD_TYPE=Release #-DLUAU_BUILD_SHARED=ON
+  cmake --build . --target Luau.VM --config Release
+  cmake --build . --target Luau.Compiler --config Release
+  
+  mv *.a ..
+  
+  cd ..
+fi
+
+"$CXX" -c $baseDir/LuaBridge.cpp -fPIC \
+	-I"$JAVA_HOME/include/" \
+	-I"$JAVA_HOME/include/$PLATFORM/" \
+	-I"$baseDir/build/luau/VM/include/" \
+	-I"$baseDir/build/luau/Compiler/include/" \
+	
+if [ "$MAKE_LUAU" == true ]; then
+	"$CXX" -shared $buildDir/LuaBridge.o -o $OUTPUTNAME -L $buildDir -lLuau.Compiler -lLuau.Bytecode -lLuau.Ast -lLuau.VM -lLuau.Common 
+fi
+
+cd ..

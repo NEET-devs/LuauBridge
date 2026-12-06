@@ -1,0 +1,3 @@
+build/*
+jdks/*
+!jdks/.gitkeep
