@@ -3,10 +3,15 @@ LUAU_VERSION="0.749"
 baseDir="$PWD"
 buildDir="$baseDir/build/$PLATFORM-$ARCH"
 JAVA_HOME=$baseDir/jdks/"$PLATFORM"_"$ARCH"
-compileTimeArgs="-fPIC -static-libgcc -static-libstdc++"
+compileTimeArgs="-fPIC "
+specialLinkArgs=""
 
 if [ "$PLATFORM" == win32 ]; then 
   OUTPUTNAME=luaubridged.dll
+  #https://sourceforge.net/p/mingw-w64/mailman/message/59122095/
+  #https://github.com/brechtsanders/winlibs_mingw/issues/232#issuecomment-2265205348
+  compileTimeArgs+="-pthread"
+  specialLinkArgs="-static-libgcc -static-libstdc++ -static -lwinpthread "
 else
   if [ "$PLATFORM" == darwin ]; then 
     OUTPUTNAME=luabridged.dylib
@@ -51,7 +56,7 @@ fi
 	-I"$baseDir/build/luau/Compiler/include/" \
 	
 if [ "$MAKE_LUAU" == true ]; then
-	"$CXX" $compileTimeArgs -shared $buildDir/LuaBridge.o -o $OUTPUTNAME -L $buildDir -lLuau.Compiler -lLuau.Bytecode -lLuau.Ast -lLuau.VM -lLuau.Common 
+	"$CXX" -shared $buildDir/LuaBridge.o -o $OUTPUTNAME -L $buildDir -lLuau.Compiler -lLuau.Bytecode -lLuau.Ast -lLuau.VM -lLuau.Common $specialLinkArgs
 fi
 
 cd ..
