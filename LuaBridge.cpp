@@ -6,7 +6,7 @@
 #include <mutex>
 #include <vector>
 
-#define PATH(name) Java_net_redtoast_neet_parsers_luau_LuaBridge_##name
+#define PATH(name) Java_net_redtoast_neet_parsers_luau_LuauBridge_##name
 //#define PATH(name) Java_LuaBridge_##name
 
 #include "lua.h"
@@ -20,8 +20,9 @@ class Bridge{
     jobject bridge;
     jclass bridge_class;
     int returnBuffer;
-    int batches = 0;
+    int budget = 0;
     int tickets = 0;
+    bool alive = true;
     std::mutex pendingCulledMutex;
     std::vector<jint> pendingCulled;
 
@@ -49,10 +50,17 @@ class Bridge{
     {
         lua_State *co = lua_newthread(L);
         lua_xmove(L, co, 1);
-        this -> batches = batches + batchSize;
-	lua_singlestep(L, 1);
-	size_t bytesize = 0;
-	char* bytecode = luau_compile(code, strlen(code), NULL, &bytesize);
+        this -> budget = batches + batchSize;
+        lua_singlestep(L, 1);
+        lua_callbacks(L)->interrupt = [](lua_State* L, int gc)
+        {
+            lua_getfield(L, LUA_REGISTRYINDEX, "bridge_self");
+            Bridge* bridge = static_cast<Bridge*>(lua_touserdata(L, -1));
+            lua_pop(L, 1);
+            bridge -> alive = bridge -> isAlive();
+        };
+        size_t bytesize = 0;
+        char* bytecode = luau_compile(code, strlen(code), NULL, &bytesize);
         if (luau_load(L, "Lua", bytecode, bytesize, 0)==LUA_OK)
         {
             log("LuaThread has been created!");
@@ -66,10 +74,11 @@ class Bridge{
 
     void tick()
     {
-        tickets += batches;
+        alive = isAlive();
+        tickets = budget;
         while (tickets > 0)
         {
-            if (!isAlive())
+            if (!alive)
             {
                 shutDown();
                 return;
@@ -86,11 +95,12 @@ class Bridge{
                     error(lua_tostring(L, -1));
                     return;
             }
+            tickets--;
         }
     }
 
     void runString(const char* code)
-    {	
+    {
 	size_t bytesize = 0;
 	char* bytecode = luau_compile(code, strlen(code), NULL, &bytesize);
 	luau_load(L, "Test", bytecode, bytesize, 0);
@@ -200,7 +210,7 @@ PATH(create)(JNIEnv* env, jobject obj) {
 
 JNIEXPORT jint JNICALL
 PATH(getVersion)(JNIEnv* env, jobject obj) {
-    return 0;
+    return 1;
 }
 
 JNIEXPORT void JNICALL
